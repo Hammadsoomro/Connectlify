@@ -127,6 +127,42 @@ export default function BuyNumbers() {
     }
   };
 
+  const handleAddExistingNumber = async () => {
+    if (!existingNumber.trim()) {
+      alert("Please enter a phone number");
+      return;
+    }
+
+    if (addingExisting) return;
+
+    try {
+      setAddingExisting(true);
+      await ApiService.addExistingNumber(existingNumber);
+      alert(
+        "Number added successfully! You can now use it to send messages.",
+      );
+      setExistingNumber("");
+    } catch (error: any) {
+      console.error("Error adding number:", error);
+
+      let errorMessage = "Failed to add number. Please try again.";
+      if (error.message.includes("not found")) {
+        errorMessage =
+          "Phone number not found in your Twilio account. Please verify the number is correct.";
+      } else if (error.message.includes("already")) {
+        errorMessage = "This phone number is already registered in the system.";
+      } else if (error.message.includes("timeout")) {
+        errorMessage = "Request timed out. Please try again.";
+      } else {
+        errorMessage = error.message || errorMessage;
+      }
+
+      alert(errorMessage);
+    } finally {
+      setAddingExisting(false);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-background">
       {/* Header */}
