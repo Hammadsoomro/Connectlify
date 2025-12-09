@@ -180,6 +180,35 @@ export default function BuyNumbers() {
 
       {/* Content */}
       <div className="container mx-auto px-6 py-8">
+        {/* Add Existing Number Section */}
+        <div className="mb-12 bg-blue-50 dark:bg-blue-950 rounded-lg p-6 border border-blue-200 dark:border-blue-800">
+          <h2 className="text-2xl font-bold text-foreground mb-2">
+            Add Your Existing Twilio Number
+          </h2>
+          <p className="text-muted-foreground mb-6">
+            If you already own a Twilio number, you can add it to your Connectify
+            account here. The number must be already configured in your Twilio
+            account.
+          </p>
+
+          <div className="flex gap-4 max-w-md">
+            <Input
+              placeholder="e.g., +18254351943"
+              value={existingNumber}
+              onChange={(e) => setExistingNumber(e.target.value)}
+              disabled={addingExisting}
+            />
+            <Button
+              onClick={handleAddExistingNumber}
+              disabled={addingExisting}
+              className="whitespace-nowrap"
+            >
+              <Phone className="w-4 h-4 mr-2" />
+              {addingExisting ? "Adding..." : "Add Number"}
+            </Button>
+          </div>
+        </div>
+
         <div className="mb-8">
           <h2 className="text-2xl font-bold text-foreground mb-2">
             Available Phone Numbers
