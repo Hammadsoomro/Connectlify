@@ -204,6 +204,28 @@ class TwilioService {
     }
   }
 
+  // Get incoming phone number by phone number
+  async getIncomingPhoneNumber(phoneNumber: string): Promise<any> {
+    try {
+      const client = createTwilioClient();
+      const incomingNumbers = await client.incomingPhoneNumbers.list({
+        phoneNumber,
+        limit: 1,
+      });
+
+      if (incomingNumbers.length === 0) {
+        throw new Error(
+          `Phone number ${phoneNumber} not found in Twilio account`,
+        );
+      }
+
+      return incomingNumbers[0];
+    } catch (error) {
+      console.error("Error fetching incoming phone number:", error);
+      throw new Error(`Failed to fetch phone number details: ${error}`);
+    }
+  }
+
   // Get message status
   async getMessageStatus(messageSid: string): Promise<string> {
     try {
