@@ -33,6 +33,8 @@ export default function BuyNumbers() {
   const [selectedCountry, setSelectedCountry] = useState("ALL");
   const [searchLoading, setSearchLoading] = useState(false);
   const [purchasingNumber, setPurchasingNumber] = useState<string | null>(null);
+  const [existingNumber, setExistingNumber] = useState("");
+  const [addingExisting, setAddingExisting] = useState(false);
 
   useEffect(() => {
     loadAvailableNumbers();
