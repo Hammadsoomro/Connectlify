@@ -26,6 +26,7 @@ import {
   handleIncomingSMS,
   getAvailableNumbers,
   purchaseNumber,
+  addExistingNumber,
 } from "./routes/sms.js";
 import {
   getPhoneNumbers,
