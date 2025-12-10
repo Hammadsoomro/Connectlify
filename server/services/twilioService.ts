@@ -208,21 +208,44 @@ class TwilioService {
   async getIncomingPhoneNumber(phoneNumber: string): Promise<any> {
     try {
       const client = createTwilioClient();
-      const incomingNumbers = await client.incomingPhoneNumbers.list({
-        phoneNumber,
-        limit: 1,
-      });
 
-      if (incomingNumbers.length === 0) {
+      // Normalize phone number to E.164 format
+      let normalizedNumber = phoneNumber.trim();
+      if (!normalizedNumber.startsWith("+")) {
+        // If no + sign, assume it's a US number and add +1
+        if (normalizedNumber.startsWith("1") && normalizedNumber.length === 11) {
+          normalizedNumber = "+" + normalizedNumber;
+        } else if (!normalizedNumber.startsWith("1")) {
+          normalizedNumber = "+1" + normalizedNumber;
+        } else {
+          normalizedNumber = "+" + normalizedNumber;
+        }
+      }
+
+      console.log(`Looking up phone number: ${normalizedNumber}`);
+
+      // List all incoming phone numbers and filter manually
+      // (Twilio SDK doesn't support direct phone number filtering)
+      const incomingNumbers = await client.incomingPhoneNumbers.list({ limit: 50 });
+
+      const foundNumber = incomingNumbers.find(
+        (num) => num.phoneNumber === normalizedNumber || num.phoneNumber === phoneNumber
+      );
+
+      if (!foundNumber) {
+        console.log(
+          `Phone number not found. Searched for: ${normalizedNumber}. Available numbers: ${incomingNumbers.map((n) => n.phoneNumber).join(", ")}`
+        );
         throw new Error(
           `Phone number ${phoneNumber} not found in Twilio account`,
         );
       }
 
-      return incomingNumbers[0];
-    } catch (error) {
+      console.log(`Found phone number: ${foundNumber.phoneNumber}`);
+      return foundNumber;
+    } catch (error: any) {
       console.error("Error fetching incoming phone number:", error);
-      throw new Error(`Failed to fetch phone number details: ${error}`);
+      throw new Error(`Failed to fetch phone number details: ${error.message || error}`);
     }
   }
 
