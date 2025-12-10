@@ -163,13 +163,15 @@ export default function Conversations() {
       console.error("Send error:", error);
       let msg = "Failed to send message";
 
-      if (error.message.includes("NO_PHONE_NUMBER")) {
+      // Check error code property first, then check message
+      const errorCode = error.code || error.message;
+      if (errorCode.includes("NO_PHONE_NUMBER")) {
         msg = "Please buy a phone number first";
-      } else if (error.message.includes("NO_ASSIGNED_NUMBER")) {
+      } else if (errorCode.includes("NO_ASSIGNED_NUMBER")) {
         msg = "No number assigned. Ask admin.";
-      } else if (error.message.includes("INVALID_NUMBER")) {
+      } else if (errorCode.includes("INVALID_NUMBER")) {
         msg = "Invalid number selected";
-      } else if (error.message.includes("INSUFFICIENT_BALANCE")) {
+      } else if (errorCode.includes("INSUFFICIENT_BALANCE")) {
         msg = "Wallet balance too low";
       }
 
