@@ -20,6 +20,7 @@ export default function Conversations() {
   const [contacts, setContacts] = useState<Contact[]>([]);
   const [messages, setMessages] = useState<Message[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [loadingError, setLoadingError] = useState<string>("");
   const [profile, setProfile] = useState({
     name: "",
     email: "",
