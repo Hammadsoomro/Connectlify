@@ -40,20 +40,30 @@ export default function Conversations() {
           ],
         );
 
+        console.log("Loaded phone numbers:", phoneNumbersData);
+
         setProfile(userProfile);
         setContacts(contactsData);
         setPhoneNumbers(phoneNumbersData);
+        setLoadingError("");
 
-        const active = phoneNumbersData.find((p: any) => p.isActive);
-        if (active) {
-          setActivePhoneNumber(active.id);
-        } else if (phoneNumbersData.length > 0) {
-          const fallback = phoneNumbersData[0];
-          setActivePhoneNumber(fallback.id);
-          await ApiService.setActiveNumber(fallback.id);
+        if (phoneNumbersData.length === 0) {
+          console.warn("No phone numbers found for this user");
+        } else {
+          const active = phoneNumbersData.find((p: any) => p.isActive);
+          if (active) {
+            setActivePhoneNumber(active.id);
+          } else if (phoneNumbersData.length > 0) {
+            const fallback = phoneNumbersData[0];
+            setActivePhoneNumber(fallback.id);
+            await ApiService.setActiveNumber(fallback.id);
+          }
         }
-      } catch (error) {
+      } catch (error: any) {
         console.error("Error loading initial data:", error);
+        setLoadingError(
+          error.message || "Failed to load phone numbers and contacts"
+        );
       }
     };
 
