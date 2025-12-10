@@ -226,6 +226,20 @@ export default function Conversations() {
         }}
       />
 
+      <div className="border-b border-border bg-background/95 backdrop-blur">
+        <div className="flex h-12 items-center px-6">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => navigate("/")}
+            className="text-muted-foreground hover:text-foreground"
+          >
+            <ArrowLeft className="w-4 h-4 mr-2" />
+            Back to Home
+          </Button>
+        </div>
+      </div>
+
       <div className="flex flex-1 overflow-hidden">
         <ContactList
           contacts={contacts}
