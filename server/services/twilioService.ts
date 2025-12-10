@@ -213,7 +213,10 @@ class TwilioService {
       let normalizedNumber = phoneNumber.trim();
       if (!normalizedNumber.startsWith("+")) {
         // If no + sign, assume it's a US number and add +1
-        if (normalizedNumber.startsWith("1") && normalizedNumber.length === 11) {
+        if (
+          normalizedNumber.startsWith("1") &&
+          normalizedNumber.length === 11
+        ) {
           normalizedNumber = "+" + normalizedNumber;
         } else if (!normalizedNumber.startsWith("1")) {
           normalizedNumber = "+1" + normalizedNumber;
@@ -226,15 +229,19 @@ class TwilioService {
 
       // List all incoming phone numbers and filter manually
       // (Twilio SDK doesn't support direct phone number filtering)
-      const incomingNumbers = await client.incomingPhoneNumbers.list({ limit: 50 });
+      const incomingNumbers = await client.incomingPhoneNumbers.list({
+        limit: 50,
+      });
 
       const foundNumber = incomingNumbers.find(
-        (num) => num.phoneNumber === normalizedNumber || num.phoneNumber === phoneNumber
+        (num) =>
+          num.phoneNumber === normalizedNumber ||
+          num.phoneNumber === phoneNumber,
       );
 
       if (!foundNumber) {
         console.log(
-          `Phone number not found. Searched for: ${normalizedNumber}. Available numbers: ${incomingNumbers.map((n) => n.phoneNumber).join(", ")}`
+          `Phone number not found. Searched for: ${normalizedNumber}. Available numbers: ${incomingNumbers.map((n) => n.phoneNumber).join(", ")}`,
         );
         throw new Error(
           `Phone number ${phoneNumber} not found in Twilio account`,
@@ -245,7 +252,9 @@ class TwilioService {
       return foundNumber;
     } catch (error: any) {
       console.error("Error fetching incoming phone number:", error);
-      throw new Error(`Failed to fetch phone number details: ${error.message || error}`);
+      throw new Error(
+        `Failed to fetch phone number details: ${error.message || error}`,
+      );
     }
   }
 

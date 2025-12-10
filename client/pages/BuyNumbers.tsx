@@ -138,7 +138,9 @@ export default function BuyNumbers() {
     // Validate phone number format
     const phoneRegex = /^\+?1?\d{10,14}$/;
     if (!phoneRegex.test(existingNumber.replace(/[^\d+]/g, ""))) {
-      alert("Please enter a valid phone number (e.g., +18254351943 or 8254351943)");
+      alert(
+        "Please enter a valid phone number (e.g., +18254351943 or 8254351943)",
+      );
       return;
     }
 
