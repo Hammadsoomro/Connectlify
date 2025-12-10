@@ -433,9 +433,8 @@ export const addExistingNumber = async (req: any, res: Response) => {
     }
 
     // Fetch the incoming phone number from Twilio
-    const twilioNumber = await twilioService.getIncomingPhoneNumber(
-      phoneNumber,
-    );
+    const twilioNumber =
+      await twilioService.getIncomingPhoneNumber(phoneNumber);
 
     // If webhook not set, update it
     if (
@@ -459,14 +458,15 @@ export const addExistingNumber = async (req: any, res: Response) => {
       isActive: false,
       location: twilioNumber.friendlyName || "United States",
       country: "United States",
-      type: phoneNumber.includes("844") ||
+      type:
+        phoneNumber.includes("844") ||
         phoneNumber.includes("833") ||
         phoneNumber.includes("800") ||
         phoneNumber.includes("888") ||
         phoneNumber.includes("877") ||
         phoneNumber.includes("866")
-        ? "toll-free"
-        : "local",
+          ? "toll-free"
+          : "local",
       price: "$1.00/month",
       status: "active",
     });

@@ -25,7 +25,9 @@ async function fixIndexes() {
       console.log("\n✅ Dropped broken index 'userId_1_phone_1'");
     } catch (e: any) {
       if (e.code === 27) {
-        console.log("\n✅ Index 'userId_1_phone_1' doesn't exist (already clean)");
+        console.log(
+          "\n✅ Index 'userId_1_phone_1' doesn't exist (already clean)",
+        );
       } else {
         console.log("Note:", e.message);
       }

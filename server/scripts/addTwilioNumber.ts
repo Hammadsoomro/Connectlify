@@ -31,7 +31,10 @@ async function addTwilioNumber() {
       number: PHONE_NUMBER_TO_ADD,
     });
 
-    if (existingNumber && existingNumber.userId.toString() === adminUser._id.toString()) {
+    if (
+      existingNumber &&
+      existingNumber.userId.toString() === adminUser._id.toString()
+    ) {
       console.log(`⚠️  This number is already registered for your account`);
       process.exit(0);
     }
@@ -45,13 +48,10 @@ async function addTwilioNumber() {
 
     // Fetch the incoming phone number from Twilio
     console.log(`Fetching phone number details from Twilio...`);
-    const twilioNumber = await twilioService.getIncomingPhoneNumber(
-      PHONE_NUMBER_TO_ADD,
-    );
+    const twilioNumber =
+      await twilioService.getIncomingPhoneNumber(PHONE_NUMBER_TO_ADD);
 
-    console.log(
-      `✅ Found number in Twilio account: ${PHONE_NUMBER_TO_ADD}`,
-    );
+    console.log(`✅ Found number in Twilio account: ${PHONE_NUMBER_TO_ADD}`);
 
     // Determine type
     const isTollFree =

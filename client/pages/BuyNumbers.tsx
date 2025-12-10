@@ -138,9 +138,7 @@ export default function BuyNumbers() {
     try {
       setAddingExisting(true);
       await ApiService.addExistingNumber(existingNumber);
-      alert(
-        "Number added successfully! You can now use it to send messages.",
-      );
+      alert("Number added successfully! You can now use it to send messages.");
       setExistingNumber("");
     } catch (error: any) {
       console.error("Error adding number:", error);
@@ -186,9 +184,9 @@ export default function BuyNumbers() {
             Add Your Existing Twilio Number
           </h2>
           <p className="text-muted-foreground mb-6">
-            If you already own a Twilio number, you can add it to your Connectify
-            account here. The number must be already configured in your Twilio
-            account.
+            If you already own a Twilio number, you can add it to your
+            Connectify account here. The number must be already configured in
+            your Twilio account.
           </p>
 
           <div className="flex gap-4 max-w-md">
