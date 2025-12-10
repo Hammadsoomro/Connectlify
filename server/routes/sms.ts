@@ -402,3 +402,110 @@ export const purchaseNumber = async (req: any, res: Response) => {
     res.status(500).json({ message: "Failed to purchase number" });
   }
 };
+
+// Add an existing Twilio number to account (Admin only)
+export const addExistingNumber = async (req: any, res: Response) => {
+  try {
+    const { phoneNumber } = req.body;
+    const userId = req.user._id;
+
+    // Check if user is admin
+    if (req.user.role !== "admin") {
+      return res.status(403).json({
+        message: "Only admin accounts can add phone numbers",
+        code: "ADMIN_ONLY",
+      });
+    }
+
+    // Validate phone number format
+    if (!phoneNumber || typeof phoneNumber !== "string") {
+      return res.status(400).json({
+        message: "Valid phone number is required",
+      });
+    }
+
+    // Check if number already exists in database
+    const existingNumber = await PhoneNumber.findOne({ number: phoneNumber });
+    if (existingNumber) {
+      return res.status(400).json({
+        message: "This phone number is already registered in the system",
+      });
+    }
+
+    // Fetch the incoming phone number from Twilio
+    const twilioNumber =
+      await twilioService.getIncomingPhoneNumber(phoneNumber);
+
+    // If webhook not set, update it
+    if (
+      !twilioNumber.smsUrl ||
+      !twilioNumber.smsUrl.includes("/api/twilio/webhook")
+    ) {
+      const client = await import("twilio").then((m) =>
+        m.default(process.env.TWILIO_SID, process.env.TWILIO_AUTH_TOKEN),
+      );
+      await client.incomingPhoneNumbers(twilioNumber.sid).update({
+        smsUrl: `${process.env.BASE_URL || "http://localhost:8080"}/api/twilio/webhook`,
+        smsMethod: "POST",
+      });
+    }
+
+    // Save to database
+    const addedNumber = new PhoneNumber({
+      userId,
+      number: phoneNumber,
+      twilioSid: twilioNumber.sid,
+      isActive: false,
+      location: twilioNumber.friendlyName || "United States",
+      country: "United States",
+      type:
+        phoneNumber.includes("844") ||
+        phoneNumber.includes("833") ||
+        phoneNumber.includes("800") ||
+        phoneNumber.includes("888") ||
+        phoneNumber.includes("877") ||
+        phoneNumber.includes("866")
+          ? "toll-free"
+          : "local",
+      price: "$1.00/month",
+      status: "active",
+    });
+
+    await addedNumber.save();
+
+    // Update user's phone numbers
+    const User = await import("../models/User.js").then((m) => m.default);
+    await User.findByIdAndUpdate(userId, {
+      $push: { phoneNumbers: phoneNumber },
+    });
+
+    res.json({
+      id: addedNumber._id,
+      number: addedNumber.number,
+      isActive: false,
+      location: addedNumber.location,
+      type: addedNumber.type,
+      status: "active",
+      message: "Phone number added successfully",
+    });
+  } catch (error: any) {
+    console.error("Add existing number error:", error);
+
+    if (
+      error.message.includes("not found") ||
+      error.message.includes("does not exist")
+    ) {
+      return res.status(400).json({
+        message:
+          "Phone number not found in your Twilio account. Please verify the number is correct and belongs to your Twilio account.",
+        code: "NUMBER_NOT_FOUND",
+      });
+    }
+
+    res.status(500).json({
+      message: "Failed to add phone number",
+      details:
+        process.env.NODE_ENV === "development" ? error.message : undefined,
+    });
+  }
+};

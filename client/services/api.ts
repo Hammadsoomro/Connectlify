@@ -166,6 +166,13 @@ class ApiService {
     });
   }
 
+  async addExistingNumber(phoneNumber: string) {
+    return this.request("/phone-numbers/add-existing", {
+      method: "POST",
+      body: JSON.stringify({ phoneNumber }),
+    });
+  }
+
   // Admin methods
   async createSubAccount(name: string, email: string, password: string) {
     return this.request("/admin/sub-accounts", {

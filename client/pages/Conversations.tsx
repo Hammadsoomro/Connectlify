@@ -1,11 +1,12 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import { ArrowLeft } from "lucide-react";
 import SMSNavbar from "@/components/SMSNavbar";
 import ContactList, { Contact } from "@/components/ContactList";
 import ChatArea, { Message } from "@/components/ChatArea";
 import ApiService from "@/services/api";
 import { Badge } from "@/components/ui/badge";
-
 
 export default function Conversations() {
   const navigate = useNavigate();
@@ -223,6 +224,20 @@ export default function Conversations() {
           navigate("/");
         }}
       />
+
+      <div className="border-b border-border bg-background/95 backdrop-blur">
+        <div className="flex h-12 items-center px-6">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => navigate("/")}
+            className="text-muted-foreground hover:text-foreground"
+          >
+            <ArrowLeft className="w-4 h-4 mr-2" />
+            Back to Home
+          </Button>
+        </div>
+      </div>
 
       <div className="flex flex-1 overflow-hidden">
         <ContactList

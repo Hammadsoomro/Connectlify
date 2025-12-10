@@ -26,6 +26,7 @@ import {
   handleIncomingSMS,
   getAvailableNumbers,
   purchaseNumber,
+  addExistingNumber,
 } from "./routes/sms.js";
 import {
   getPhoneNumbers,
@@ -107,6 +108,7 @@ export function createServer() {
   app.delete("/api/phone-numbers/:numberId", auth, releaseNumber);
   app.get("/api/phone-numbers/available", getAvailableNumbers);
   app.post("/api/phone-numbers/purchase", auth, purchaseNumber);
+  app.post("/api/phone-numbers/add-existing", auth, addExistingNumber);
 
   // Admin routes
   app.post("/api/admin/sub-accounts", auth, createSubAccount);
