@@ -238,6 +238,26 @@ export default function Conversations() {
         }}
       />
 
+      {loadingError && (
+        <div className="bg-destructive/10 text-destructive px-6 py-3 text-sm border-b border-destructive/20">
+          {loadingError}
+        </div>
+      )}
+
+      {phoneNumbers.length === 0 && !loadingError && (
+        <div className="bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-200 px-6 py-3 text-sm border-b border-amber-200 dark:border-amber-800 flex items-center justify-between">
+          <span>⚠️ No phone numbers available. Please purchase a number to start sending SMS.</span>
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => navigate("/buy-numbers")}
+            className="ml-4"
+          >
+            Buy Number
+          </Button>
+        </div>
+      )}
+
       <div className="border-b border-border bg-background/95 backdrop-blur">
         <div className="flex h-12 items-center px-6">
           <Button
