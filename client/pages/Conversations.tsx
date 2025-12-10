@@ -8,7 +8,6 @@ import ChatArea, { Message } from "@/components/ChatArea";
 import ApiService from "@/services/api";
 import { Badge } from "@/components/ui/badge";
 
-
 export default function Conversations() {
   const navigate = useNavigate();
   const [selectedContactId, setSelectedContactId] = useState<string | null>(
