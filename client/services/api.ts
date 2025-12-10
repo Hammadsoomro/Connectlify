@@ -34,7 +34,11 @@ class ApiService {
         const error = await response.json().catch(() => ({
           message: "Something went wrong",
         }));
-        throw new Error(error.message || "API request failed");
+        // Include error code in the error message for client-side parsing
+        const errorMsg = error.code ? `${error.message} [${error.code}]` : error.message;
+        const err = new Error(errorMsg || "API request failed");
+        (err as any).code = error.code;
+        throw err;
       }
 
       return response.json();
