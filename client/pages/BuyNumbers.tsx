@@ -135,6 +135,15 @@ export default function BuyNumbers() {
 
     if (addingExisting) return;
 
+    // Validate phone number format
+    const phoneRegex = /^\+?1?\d{10,14}$/;
+    if (!phoneRegex.test(existingNumber.replace(/[^\d+]/g, ""))) {
+      alert(
+        "Please enter a valid phone number (e.g., +18254351943 or 8254351943)",
+      );
+      return;
+    }
+
     try {
       setAddingExisting(true);
       await ApiService.addExistingNumber(existingNumber);
@@ -144,15 +153,19 @@ export default function BuyNumbers() {
       console.error("Error adding number:", error);
 
       let errorMessage = "Failed to add number. Please try again.";
-      if (error.message.includes("not found")) {
+      const errorMsg = error.message || "";
+
+      if (errorMsg.includes("not found")) {
         errorMessage =
-          "Phone number not found in your Twilio account. Please verify the number is correct.";
-      } else if (error.message.includes("already")) {
+          "Phone number not found in your Twilio account. Please verify the number is correct and belongs to your Twilio account.";
+      } else if (errorMsg.includes("already")) {
         errorMessage = "This phone number is already registered in the system.";
-      } else if (error.message.includes("timeout")) {
+      } else if (errorMsg.includes("timeout")) {
         errorMessage = "Request timed out. Please try again.";
+      } else if (errorMsg.includes("ADMIN_ONLY")) {
+        errorMessage = "Only admin accounts can add phone numbers.";
       } else {
-        errorMessage = error.message || errorMessage;
+        errorMessage = errorMsg || errorMessage;
       }
 
       alert(errorMessage);

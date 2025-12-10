@@ -72,7 +72,8 @@ export default function SMSNavbar({
   const [isProfileDialogOpen, setIsProfileDialogOpen] = useState(false);
   const [isAdminDashboardOpen, setIsAdminDashboardOpen] = useState(false);
 
-  const getInitials = (name: string) => {
+  const getInitials = (name?: string) => {
+    if (!name) return "?";
     return name
       .split(" ")
       .map((word) => word[0])

@@ -35,6 +35,30 @@ export default function Login({
     // Prevent double submission
     if (isLoading) return;
 
+    // Validate inputs
+    if (!email || !password) {
+      setError("Email and password are required");
+      return;
+    }
+
+    if (!isLogin && !name) {
+      setError("Name is required");
+      return;
+    }
+
+    // Validate email format
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      setError("Please enter a valid email address");
+      return;
+    }
+
+    // Validate password length
+    if (password.length < 6) {
+      setError("Password must be at least 6 characters");
+      return;
+    }
+
     setIsLoading(true);
     setError("");
 

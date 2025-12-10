@@ -20,6 +20,7 @@ export default function Conversations() {
   const [contacts, setContacts] = useState<Contact[]>([]);
   const [messages, setMessages] = useState<Message[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [loadingError, setLoadingError] = useState<string>("");
   const [profile, setProfile] = useState({
     name: "",
     email: "",
@@ -39,20 +40,30 @@ export default function Conversations() {
           ],
         );
 
+        console.log("Loaded phone numbers:", phoneNumbersData);
+
         setProfile(userProfile);
         setContacts(contactsData);
         setPhoneNumbers(phoneNumbersData);
+        setLoadingError("");
 
-        const active = phoneNumbersData.find((p: any) => p.isActive);
-        if (active) {
-          setActivePhoneNumber(active.id);
-        } else if (phoneNumbersData.length > 0) {
-          const fallback = phoneNumbersData[0];
-          setActivePhoneNumber(fallback.id);
-          await ApiService.setActiveNumber(fallback.id);
+        if (phoneNumbersData.length === 0) {
+          console.warn("No phone numbers found for this user");
+        } else {
+          const active = phoneNumbersData.find((p: any) => p.isActive);
+          if (active) {
+            setActivePhoneNumber(active.id);
+          } else if (phoneNumbersData.length > 0) {
+            const fallback = phoneNumbersData[0];
+            setActivePhoneNumber(fallback.id);
+            await ApiService.setActiveNumber(fallback.id);
+          }
         }
-      } catch (error) {
+      } catch (error: any) {
         console.error("Error loading initial data:", error);
+        setLoadingError(
+          error.message || "Failed to load phone numbers and contacts"
+        );
       }
     };
 
@@ -163,13 +174,15 @@ export default function Conversations() {
       console.error("Send error:", error);
       let msg = "Failed to send message";
 
-      if (error.message.includes("NO_PHONE_NUMBER")) {
+      // Check error code property first, then check message
+      const errorCode = error.code || error.message;
+      if (errorCode.includes("NO_PHONE_NUMBER")) {
         msg = "Please buy a phone number first";
-      } else if (error.message.includes("NO_ASSIGNED_NUMBER")) {
+      } else if (errorCode.includes("NO_ASSIGNED_NUMBER")) {
         msg = "No number assigned. Ask admin.";
-      } else if (error.message.includes("INVALID_NUMBER")) {
+      } else if (errorCode.includes("INVALID_NUMBER")) {
         msg = "Invalid number selected";
-      } else if (error.message.includes("INSUFFICIENT_BALANCE")) {
+      } else if (errorCode.includes("INSUFFICIENT_BALANCE")) {
         msg = "Wallet balance too low";
       }
 
@@ -224,6 +237,26 @@ export default function Conversations() {
           navigate("/");
         }}
       />
+
+      {loadingError && (
+        <div className="bg-destructive/10 text-destructive px-6 py-3 text-sm border-b border-destructive/20">
+          {loadingError}
+        </div>
+      )}
+
+      {phoneNumbers.length === 0 && !loadingError && (
+        <div className="bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-200 px-6 py-3 text-sm border-b border-amber-200 dark:border-amber-800 flex items-center justify-between">
+          <span>⚠️ No phone numbers available. Please purchase a number to start sending SMS.</span>
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => navigate("/buy-numbers")}
+            className="ml-4"
+          >
+            Buy Number
+          </Button>
+        </div>
+      )}
 
       <div className="border-b border-border bg-background/95 backdrop-blur">
         <div className="flex h-12 items-center px-6">
