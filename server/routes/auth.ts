@@ -40,7 +40,7 @@ export const register = async (req: Request, res: Response) => {
     // Create user
     const user = new User({
       name,
-      email,
+      email: email.toLowerCase(),
       password: hashedPassword,
       role: shouldBeAdmin ? "admin" : "admin", // Default to admin for now, can be changed later
     });
